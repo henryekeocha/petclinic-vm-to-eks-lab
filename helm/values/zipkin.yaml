@@ -1,0 +1,17 @@
+# zipkin: the tracing server. Upstream calls it "tracing-server", so that is our Service name.
+name: tracing-server
+port: 9411
+image:
+  repository: openzipkin/zipkin   # public image, not built by us
+  tag: "3"
+probe:
+  type: http
+  path: /health
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 384Mi
+metrics:
+  enabled: false

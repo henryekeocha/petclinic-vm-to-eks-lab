@@ -1,0 +1,18 @@
+{{- if and .Values.enabled .Values.targetGroupBinding.enabled .Values.targetGroupBinding.targetGroupArn }}
+# Phase 7 glue: "put the IPs of this Service's pods into THAT ALB target group".
+# Terraform owns the ALB and the weights; Kubernetes only fills in the pod IPs.
+apiVersion: elbv2.k8s.aws/v1beta1
+kind: TargetGroupBinding
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    {{- include "svc.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  serviceRef:
+    name: {{ .Values.name }}
+    port: {{ .Values.port }}
+  targetGroupARN: {{ .Values.targetGroupBinding.targetGroupArn }}
+  targetType: ip      # send traffic straight to pod IPs, no node hop
+{{- end }}

@@ -1,0 +1,13 @@
+# vets-service: Vets. Owns data.
+name: vets-service
+port: 8083
+image:
+  name: vets-service
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    memory: 640Mi
+database:
+  uses: true   # gets the MySQL settings once database.enabled is on

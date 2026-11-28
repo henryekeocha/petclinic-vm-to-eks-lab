@@ -1,0 +1,6 @@
+apiVersion: v2
+name: petclinic-service
+description: One generic chart for every Spring PetClinic service (and Zipkin).
+type: application
+version: 0.1.0
+appVersion: "4.1.2"

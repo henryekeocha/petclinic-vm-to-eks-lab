@@ -1,0 +1,47 @@
+{{- /* Phase 8: Prometheus + Grafana. Chart from the internet, settings from OUR repo. */}}
+{{- range $key, $app := dict "prometheus" .Values.charts.prometheus "grafana" .Values.charts.grafana }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ $key }}
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  sources:
+    - repoURL: {{ $app.repo }}
+      chart: {{ $app.name }}
+      targetRevision: {{ $app.version }}
+      helm:
+        releaseName: {{ $key }}
+        valueFiles:
+          - $values/observability/{{ $key }}-values.yaml   # "$values" = our repo, see "ref" below
+    - repoURL: {{ $.Values.repoURL }}
+      targetRevision: {{ $.Values.targetRevision }}
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: observability
+  {{- include "apps.syncPolicy" $ | nindent 2 }}
+{{- end }}
+---
+# Dashboards as ConfigMaps (Kustomize turns the JSON files into ConfigMaps).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: grafana-dashboards
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.repoURL }}
+    targetRevision: {{ .Values.targetRevision }}
+    path: observability/dashboards
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: observability
+  {{- include "apps.syncPolicy" . | nindent 2 }}

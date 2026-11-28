@@ -1,0 +1,29 @@
+# Argo CD install settings (used by terraform/modules/argocd-bootstrap).
+# Small and simple: one replica of everything, UI by port-forward only.
+
+dex:
+  enabled: false            # no SSO for the lab; log in as "admin"
+notifications:
+  enabled: false
+
+configs:
+  params:
+    server.insecure: true   # plain HTTP behind kubectl port-forward
+  cm:
+    # Make Argo wait for a child app to be HEALTHY before starting the next
+    # sync wave (Argo stopped doing this by default in v1.8).
+    resource.customizations.health.argoproj.io_Application: |
+      hs = {}
+      hs.status = "Progressing"
+      hs.message = ""
+      if obj.status ~= nil and obj.status.health ~= nil then
+        hs.status = obj.status.health.status
+        if obj.status.health.message ~= nil then
+          hs.message = obj.status.health.message
+        end
+      end
+      return hs
+
+server:
+  service:
+    type: ClusterIP         # no load balancer = no extra cost

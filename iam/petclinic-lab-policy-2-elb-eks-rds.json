@@ -1,0 +1,235 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ElbRead",
+      "Effect": "Allow",
+      "Action": "elasticloadbalancing:Describe*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "ElbCreateTagged",
+      "Effect": "Allow",
+      "Action": [
+        "elasticloadbalancing:CreateLoadBalancer",
+        "elasticloadbalancing:CreateTargetGroup"
+      ],
+      "Resource": [
+        "arn:aws:elasticloadbalancing:us-east-1:*:loadbalancer/app/petclinic-*/*",
+        "arn:aws:elasticloadbalancing:us-east-1:*:targetgroup/petclinic-*/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "petclinic-lab"
+        }
+      }
+    },
+    {
+      "Sid": "ElbChangeLabOnly",
+      "Effect": "Allow",
+      "Action": [
+        "elasticloadbalancing:DeleteLoadBalancer",
+        "elasticloadbalancing:ModifyLoadBalancerAttributes",
+        "elasticloadbalancing:SetSecurityGroups",
+        "elasticloadbalancing:SetSubnets",
+        "elasticloadbalancing:SetIpAddressType",
+        "elasticloadbalancing:DeleteTargetGroup",
+        "elasticloadbalancing:ModifyTargetGroup",
+        "elasticloadbalancing:ModifyTargetGroupAttributes",
+        "elasticloadbalancing:RegisterTargets",
+        "elasticloadbalancing:DeregisterTargets",
+        "elasticloadbalancing:CreateListener",
+        "elasticloadbalancing:ModifyListener",
+        "elasticloadbalancing:DeleteListener",
+        "elasticloadbalancing:CreateRule",
+        "elasticloadbalancing:ModifyRule",
+        "elasticloadbalancing:DeleteRule",
+        "elasticloadbalancing:SetRulePriorities"
+      ],
+      "Resource": [
+        "arn:aws:elasticloadbalancing:us-east-1:*:loadbalancer/app/petclinic-*/*",
+        "arn:aws:elasticloadbalancing:us-east-1:*:targetgroup/petclinic-*/*",
+        "arn:aws:elasticloadbalancing:us-east-1:*:listener/app/petclinic-*/*/*",
+        "arn:aws:elasticloadbalancing:us-east-1:*:listener-rule/app/petclinic-*/*/*/*"
+      ]
+    },
+    {
+      "Sid": "ElbTags",
+      "Effect": "Allow",
+      "Action": [
+        "elasticloadbalancing:AddTags",
+        "elasticloadbalancing:RemoveTags"
+      ],
+      "Resource": [
+        "arn:aws:elasticloadbalancing:us-east-1:*:loadbalancer/app/petclinic-*/*",
+        "arn:aws:elasticloadbalancing:us-east-1:*:targetgroup/petclinic-*/*",
+        "arn:aws:elasticloadbalancing:us-east-1:*:listener/app/petclinic-*/*/*",
+        "arn:aws:elasticloadbalancing:us-east-1:*:listener-rule/app/petclinic-*/*/*/*"
+      ]
+    },
+    {
+      "Sid": "EksRead",
+      "Effect": "Allow",
+      "Action": [
+        "eks:Describe*",
+        "eks:List*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "EksCreateClusterTagged",
+      "Effect": "Allow",
+      "Action": [
+        "eks:CreateCluster"
+      ],
+      "Resource": "arn:aws:eks:us-east-1:*:cluster/petclinic-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "petclinic-lab"
+        }
+      }
+    },
+    {
+      "Sid": "EksChangeLabOnly",
+      "Effect": "Allow",
+      "Action": [
+        "eks:DeleteCluster",
+        "eks:UpdateClusterConfig",
+        "eks:UpdateClusterVersion",
+        "eks:TagResource",
+        "eks:UntagResource",
+        "eks:CreateNodegroup",
+        "eks:DeleteNodegroup",
+        "eks:UpdateNodegroupConfig",
+        "eks:UpdateNodegroupVersion",
+        "eks:CreateAddon",
+        "eks:DeleteAddon",
+        "eks:UpdateAddon",
+        "eks:CreateAccessEntry",
+        "eks:DeleteAccessEntry",
+        "eks:UpdateAccessEntry",
+        "eks:AssociateAccessPolicy",
+        "eks:DisassociateAccessPolicy",
+        "eks:CreatePodIdentityAssociation",
+        "eks:DeletePodIdentityAssociation",
+        "eks:UpdatePodIdentityAssociation"
+      ],
+      "Resource": [
+        "arn:aws:eks:us-east-1:*:cluster/petclinic-*",
+        "arn:aws:eks:us-east-1:*:nodegroup/petclinic-*/*/*",
+        "arn:aws:eks:us-east-1:*:addon/petclinic-*/*/*",
+        "arn:aws:eks:us-east-1:*:access-entry/petclinic-*/*/*/*/*",
+        "arn:aws:eks:us-east-1:*:podidentityassociation/petclinic-*/*"
+      ]
+    },
+    {
+      "Sid": "RdsRead",
+      "Effect": "Allow",
+      "Action": [
+        "rds:Describe*",
+        "rds:ListTagsForResource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "RdsCreateTagged",
+      "Effect": "Allow",
+      "Action": [
+        "rds:CreateDBInstance",
+        "rds:CreateDBSubnetGroup"
+      ],
+      "Resource": [
+        "arn:aws:rds:us-east-1:*:db:petclinic-*",
+        "arn:aws:rds:us-east-1:*:subgrp:petclinic-*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "petclinic-lab"
+        }
+      }
+    },
+    {
+      "Sid": "RdsUseDefaultsAndLabSubnets",
+      "Effect": "Allow",
+      "Action": [
+        "rds:CreateDBInstance"
+      ],
+      "Resource": [
+        "arn:aws:rds:us-east-1:*:pg:default.*",
+        "arn:aws:rds:us-east-1:*:og:default:*",
+        "arn:aws:rds:us-east-1:*:subgrp:petclinic-*"
+      ]
+    },
+    {
+      "Sid": "RdsChangeLabOnly",
+      "Effect": "Allow",
+      "Action": [
+        "rds:ModifyDBInstance",
+        "rds:DeleteDBInstance",
+        "rds:RebootDBInstance",
+        "rds:StopDBInstance",
+        "rds:StartDBInstance",
+        "rds:ModifyDBSubnetGroup",
+        "rds:DeleteDBSubnetGroup",
+        "rds:AddTagsToResource",
+        "rds:RemoveTagsFromResource"
+      ],
+      "Resource": [
+        "arn:aws:rds:us-east-1:*:db:petclinic-*",
+        "arn:aws:rds:us-east-1:*:subgrp:petclinic-*"
+      ]
+    },
+    {
+      "Sid": "SendCommandAndSessionsOnLabVmsOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:SendCommand",
+        "ssm:StartSession"
+      ],
+      "Resource": [
+        "arn:aws:ec2:us-east-1:*:instance/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ssm:resourceTag/Project": "petclinic-lab"
+        }
+      }
+    },
+    {
+      "Sid": "SsmDocumentsForThoseCommands",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:SendCommand",
+        "ssm:StartSession"
+      ],
+      "Resource": [
+        "arn:aws:ssm:us-east-1::document/AWS-RunShellScript",
+        "arn:aws:ssm:us-east-1::document/AWS-StartPortForwardingSession"
+      ]
+    },
+    {
+      "Sid": "SsmReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetCommandInvocation",
+        "ssm:ListCommandInvocations",
+        "ssm:DescribeInstanceInformation",
+        "ssm:DescribeSessions",
+        "ssm:GetConnectionStatus",
+        "ssm:TerminateSession",
+        "ssm:ResumeSession"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "FindLabResourcesByTag",
+      "Effect": "Allow",
+      "Action": [
+        "tag:GetResources",
+        "tag:GetTagKeys",
+        "tag:GetTagValues"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

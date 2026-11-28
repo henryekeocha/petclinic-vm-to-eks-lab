@@ -1,0 +1,28 @@
+# OPTIONAL: build + push the 8 images from GitHub Actions (no Docker needed on your machine).
+# To turn on: (1) set enable_github_actions = true in terraform/bootstrap (docs/aws-access.md),
+#             (2) in the GitHub repo add VARIABLES (not secrets) AWS_ROLE_ARN and ECR_REGISTRY,
+#             (3) copy this file to .github/workflows/build-images.yml and push.
+# No AWS keys are stored anywhere: GitHub hands AWS a short-lived signed token (OIDC).
+name: build-images
+on:
+  workflow_dispatch: {}          # run it by hand from the Actions tab; no automatic runs
+
+permissions:
+  id-token: write                # lets this job ask GitHub for the OIDC token
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - run: scripts/fetch-source.sh
+      - run: scripts/build-and-push.sh --jars --images --push
+        env:
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}   # the script logs in to ECR with the role's permissions

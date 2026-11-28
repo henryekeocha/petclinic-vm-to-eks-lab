@@ -1,0 +1,18 @@
+{{- if .Values.enabled }}
+# The Service gives the pods a stable name. "config-server" here is the
+# same name the app already expects: that is why we change no code.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    {{- include "svc.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "svc.selector" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.port }}
+      targetPort: http
+{{- end }}

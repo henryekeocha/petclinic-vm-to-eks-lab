@@ -1,0 +1,29 @@
+#!/bin/bash
+# ------------------------------------------------------------------
+# Boot script for the "${role}" VM. Runs ONCE, the first time it starts.
+# Terraform fills in everything written like $${region}.
+# ------------------------------------------------------------------
+set -euxo pipefail
+
+# 1. The old-school phone book: names -> fixed IPs (a classic VM-era habit).
+cat >> /etc/hosts <<'EOF'
+${hosts_block}
+EOF
+
+# 2. Lab settings the setup scripts read.
+mkdir -p /etc/petclinic
+cat > /etc/petclinic/lab.env <<'EOF'
+AWS_REGION=${region}
+AWS_DEFAULT_REGION=${region}
+ARTIFACTS_BUCKET=${bucket}
+SSM_PREFIX=${ssm_prefix}
+VM_ROLE=${role}
+EOF
+
+# 3. Download our bundle (systemd units, nginx, MySQL scripts, config) from S3.
+aws s3 cp "s3://${bucket}/legacy-bundle.tgz" /tmp/legacy-bundle.tgz
+mkdir -p /opt/petclinic
+tar -xzf /tmp/legacy-bundle.tgz -C /opt/petclinic
+
+# 4. Hand over to the role's setup script.
+/opt/petclinic/bin/setup-${role}.sh

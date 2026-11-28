@@ -1,0 +1,40 @@
+{{- /*
+  One Argo CD Application per PetClinic service.
+  All of them use the SAME chart (helm/petclinic-service) with a
+  different small values file. This loop is "migrate everything at once".
+*/}}
+{{- range $name, $svc := .Values.services }}
+{{- if or (not $svc.genai) $.Values.genai.enabled }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ $name }}
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ $svc.wave | quote }}   # start order
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: {{ $.Values.repoURL }}
+    targetRevision: {{ $.Values.targetRevision }}
+    path: helm/petclinic-service
+    helm:
+      valueFiles:
+        - ../values/{{ $svc.valuesFile | default (printf "%s.yaml" $name) }}
+      valuesObject:              # facts from Terraform
+        image:
+          registry: {{ $.Values.imageRegistry | quote }}
+          tag: {{ $.Values.imageTag | quote }}
+        database:
+          enabled: {{ $.Values.database.enabled }}
+        targetGroupBinding:
+          targetGroupArn: {{ $.Values.targetGroupArn | quote }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: petclinic
+  {{- include "apps.syncPolicy" $ | nindent 2 }}
+{{- end }}
+{{- end }}

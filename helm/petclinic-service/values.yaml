@@ -1,0 +1,54 @@
+# Defaults for ANY PetClinic service. Each service overrides a few lines
+# in helm/values/<service>.yaml. Argo CD adds the values only Terraform knows.
+
+# The Service name MUST match upstream's hostnames (config-server, discovery-server, ...).
+name: ""
+enabled: true
+replicas: 1
+port: 8080
+
+image:
+  registry: ""          # e.g. 123456789012.dkr.ecr.us-east-1.amazonaws.com/petclinic (from Terraform)
+  name: ""              # e.g. customers-service
+  repository: ""        # full image name override (used by Zipkin)
+  tag: lab
+  pullPolicy: IfNotPresent
+
+# Which world am I? Shows in /actuator/info and in Grafana.
+platform: k8s
+
+# How Kubernetes checks the app is alive: "http" (with a path) or "tcp".
+probe:
+  type: http
+  path: /actuator/health
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    memory: 640Mi       # Java takes 70% of this for its heap (see Dockerfile)
+
+# Phase 6: talk to MySQL instead of the in-memory database.
+database:
+  enabled: false        # flipped for ALL services by Terraform (db_target = "rds")
+  uses: false           # true only for services that own data
+  secretName: petclinic-db
+
+# Phase 7: put this service's pod IPs into the ALB target group.
+targetGroupBinding:
+  enabled: false
+  targetGroupArn: ""
+
+metrics:
+  enabled: true
+  path: /actuator/prometheus
+
+# Extra environment variables: NAME: value
+env: {}
+
+# Environment variables read from Kubernetes Secrets.
+secretEnv: []
+#  - name: OPENAI_API_KEY
+#    secretName: petclinic-genai
+#    key: apiKey

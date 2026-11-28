@@ -1,0 +1,16 @@
+# discovery-server: Eureka. Its dashboard page "/" doubles as the health check.
+name: discovery-server
+port: 8761
+image:
+  name: discovery-server
+probe:
+  type: http
+  path: /
+resources:
+  requests:
+    cpu: 100m
+    memory: 320Mi
+  limits:
+    memory: 512Mi
+metrics:
+  enabled: false

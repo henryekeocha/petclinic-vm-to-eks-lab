@@ -1,0 +1,22 @@
+# petclinic-api-gateway.service: The front door for /api/** and the web UI. nginx sends traffic here.
+# This is how apps were deployed on VMs: one jar, one unit file, one fixed host.
+[Unit]
+Description=PetClinic api-gateway (legacy VM)
+After=network-online.target petclinic-config-server.service petclinic-discovery-server.service
+Wants=network-online.target
+
+[Service]
+User=petclinic
+# Shared settings (platform name, tracing off).
+EnvironmentFile=/etc/petclinic/common.env
+# "docker" is just upstream's name for "use fixed hostnames and ports". We reuse it on purpose.
+Environment=SPRING_PROFILES_ACTIVE=docker
+# Java gets a fixed slice of the VM's memory. Four of these share one VM.
+ExecStart=/usr/bin/java -Xms128m -Xmx256m -jar /opt/petclinic/jars/api-gateway.jar
+# If it crashes (or starts before its neighbours are up), try again in 10 seconds.
+Restart=always
+RestartSec=10
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,4 @@
+# Send only what the Dockerfile needs to the builder (fast, and no secrets).
+*
+!app/artifacts/*.jar
+!legacy/config-repo/**

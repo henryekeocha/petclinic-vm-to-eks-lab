@@ -1,0 +1,148 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OnlyUsEast1",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:*",
+        "budgets:*",
+        "sts:*",
+        "tag:*",
+        "ce:*",
+        "support:*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:RequestedRegion": "us-east-1"
+        }
+      }
+    },
+    {
+      "Sid": "NeverBillingOrganizationOrIdentityCenter",
+      "Effect": "Deny",
+      "Action": [
+        "organizations:*",
+        "account:*",
+        "aws-portal:*",
+        "billing:*",
+        "ce:*",
+        "cur:*",
+        "payments:*",
+        "purchase-orders:*",
+        "savingsplans:*",
+        "sso:*",
+        "sso-directory:*",
+        "identitystore:*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "NoPeopleOrKeys",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateUser",
+        "iam:DeleteUser",
+        "iam:UpdateUser",
+        "iam:CreateGroup",
+        "iam:AddUserToGroup",
+        "iam:CreateAccessKey",
+        "iam:UpdateAccessKey",
+        "iam:DeleteAccessKey",
+        "iam:CreateLoginProfile",
+        "iam:UpdateLoginProfile",
+        "iam:AttachUserPolicy",
+        "iam:PutUserPolicy",
+        "iam:AttachGroupPolicy",
+        "iam:PutGroupPolicy",
+        "iam:PutUserPermissionsBoundary",
+        "iam:CreateSAMLProvider",
+        "iam:UpdateAccountPasswordPolicy"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "NeverRemoveTheProjectTag",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:DeleteTags",
+        "eks:UntagResource",
+        "rds:RemoveTagsFromResource",
+        "elasticloadbalancing:RemoveTags",
+        "iam:UntagRole",
+        "iam:UntagPolicy",
+        "iam:UntagInstanceProfile",
+        "iam:UntagOpenIDConnectProvider",
+        "ecr:UntagResource",
+        "ssm:RemoveTagsFromResource",
+        "budgets:UntagResource"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ForAnyValue:StringEquals": {
+          "aws:TagKeys": "Project"
+        }
+      }
+    },
+    {
+      "Sid": "OnlySmallVmSizes",
+      "Effect": "Deny",
+      "Action": "ec2:RunInstances",
+      "Resource": [
+        "arn:aws:ec2:us-east-1:*:instance/*"
+      ],
+      "Condition": {
+        "StringNotEquals": {
+          "ec2:InstanceType": [
+            "t3.small",
+            "t3.medium",
+            "t3.large"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "OnlyTinyDatabase",
+      "Effect": "Deny",
+      "Action": [
+        "rds:CreateDBInstance",
+        "rds:ModifyDBInstance"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEqualsIfExists": {
+          "rds:DatabaseClass": "db.t4g.micro"
+        }
+      }
+    },
+    {
+      "Sid": "NoMultiAzDatabase",
+      "Effect": "Deny",
+      "Action": [
+        "rds:CreateDBInstance",
+        "rds:ModifyDBInstance"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "Bool": {
+          "rds:MultiAZ": "true"
+        }
+      }
+    },
+    {
+      "Sid": "NoPublicDatabase",
+      "Effect": "Deny",
+      "Action": [
+        "rds:CreateDBInstance",
+        "rds:ModifyDBInstance"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "Bool": {
+          "rds:PubliclyAccessible": "true"
+        }
+      }
+    }
+  ]
+}

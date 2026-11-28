@@ -1,0 +1,23 @@
+# petclinic-config-server.service: Hands out settings to every other service. Starts first.
+# This is how apps were deployed on VMs: one jar, one unit file, one fixed host.
+[Unit]
+Description=PetClinic config-server (legacy VM)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=petclinic
+# Shared settings (platform name, tracing off).
+EnvironmentFile=/etc/petclinic/common.env
+# "docker" is just upstream's name for "use fixed hostnames and ports". We reuse it on purpose.
+Environment=SPRING_PROFILES_ACTIVE=native
+Environment=GIT_REPO=/etc/petclinic/config-repo
+# Java gets a fixed slice of the VM's memory. Four of these share one VM.
+ExecStart=/usr/bin/java -Xms128m -Xmx256m -jar /opt/petclinic/jars/config-server.jar
+# If it crashes (or starts before its neighbours are up), try again in 10 seconds.
+Restart=always
+RestartSec=10
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target

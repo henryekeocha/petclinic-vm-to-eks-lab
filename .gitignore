@@ -1,0 +1,78 @@
+# ---- Terraform ----
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+crash.log
+crash.*.log
+*.tfplan
+tfplan
+.terraform.tfstate.lock.info
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# Variable files can hold secrets: block all, allow documented examples
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+# Lock file IS committed (provider pinning): do not ignore .terraform.lock.hcl
+
+# ---- Kubernetes / cluster credentials ----
+kubeconfig
+kubeconfig*
+*.kubeconfig
+.kube/
+**/kubeconfig*
+*-kubeconfig.yaml
+
+# ---- Secrets / env ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+secrets/
+*.secret.yaml
+*.secrets.yaml
+# Helm values that hold real secrets (commit values.example.yaml instead)
+values.secret.yaml
+values-*.secret.yaml
+
+# ---- AWS ----
+.aws/
+aws-credentials*
+credentials.csv
+*.sso-cache.json
+
+# ---- Upstream source we clone at build time (not vendored) ----
+/app/src/
+/app/artifacts/
+*.jar
+*.war
+
+# ---- Build / tooling output ----
+/out-local/
+node_modules/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.log
+*.swp
+tmp/
+.tmp/
+.cache/
+cost-reports/*.json
+!cost-reports/.gitkeep
+recordings/
+
+# ---- Lab facts collected from live VMs (may hold IPs/account details) ----
+docs/assessment/raw/
+
+# ---- Held back until the owner approves it (narration, shot list, packet) ----
+/script/

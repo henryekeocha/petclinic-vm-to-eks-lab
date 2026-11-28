@@ -1,0 +1,15 @@
+# config-server: Hands out settings. Image has the config files baked in at /config.
+name: config-server
+port: 8888
+image:
+  name: config-server
+probe:
+  type: tcp    # no /actuator here: just check the port is open
+resources:
+  requests:
+    cpu: 100m
+    memory: 320Mi
+  limits:
+    memory: 512Mi
+metrics:
+  enabled: false

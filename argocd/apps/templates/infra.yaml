@@ -1,0 +1,77 @@
+{{- /* Tools the services depend on. Wave -3 = installed first. */}}
+---
+# Registers pod IPs into the ALB target group (TargetGroupBinding).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aws-load-balancer-controller
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.charts.lbController.repo }}
+    chart: {{ .Values.charts.lbController.name }}
+    targetRevision: {{ .Values.charts.lbController.version }}
+    helm:
+      valuesObject:
+        clusterName: {{ .Values.clusterName }}
+        region: {{ .Values.region }}
+        vpcId: {{ .Values.vpcId | quote }}
+        replicaCount: 1
+        serviceAccount:
+          name: aws-load-balancer-controller   # matches the Pod Identity association in Terraform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  {{- include "apps.syncPolicy" . | nindent 2 }}
+---
+# Copies secrets from SSM Parameter Store into Kubernetes Secrets.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: external-secrets
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.charts.externalSecrets.repo }}
+    chart: {{ .Values.charts.externalSecrets.name }}
+    targetRevision: {{ .Values.charts.externalSecrets.version }}
+    helm:
+      valuesObject:
+        installCRDs: true
+        serviceAccount:
+          name: external-secrets              # matches the Pod Identity association in Terraform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: external-secrets
+  {{- include "apps.syncPolicy" . | nindent 2 }}
+---
+# Our own platform objects: SecretStore + ExternalSecrets (k8s/).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.repoURL }}
+    targetRevision: {{ .Values.targetRevision }}
+    path: k8s
+    helm:
+      valuesObject:
+        region: {{ .Values.region }}
+        ssmPrefix: {{ .Values.ssmPrefix }}
+        genai:
+          enabled: {{ .Values.genai.enabled }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: petclinic
+  {{- include "apps.syncPolicy" . | nindent 2 }}

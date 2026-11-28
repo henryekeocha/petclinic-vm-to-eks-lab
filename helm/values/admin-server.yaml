@@ -1,0 +1,16 @@
+# admin-server: Spring Boot Admin UI.
+name: admin-server
+port: 9090
+image:
+  name: admin-server
+probe:
+  type: http
+  path: /
+resources:
+  requests:
+    cpu: 100m
+    memory: 320Mi
+  limits:
+    memory: 512Mi
+metrics:
+  enabled: false

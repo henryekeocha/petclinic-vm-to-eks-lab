@@ -1,0 +1,58 @@
+# Prometheus for the lab: just the server, no extras, no disk (emptyDir).
+alertmanager:
+  enabled: false
+kube-state-metrics:
+  enabled: false
+prometheus-node-exporter:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+
+server:
+  retention: 2d
+  persistentVolume:
+    enabled: false        # no EBS volume = nothing left behind at teardown
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { memory: 768Mi }
+
+serverFiles:
+  prometheus.yml:
+    scrape_configs:
+      - job_name: prometheus
+        static_configs:
+          - targets: ["localhost:9090"]
+
+      # NEW world: every pod in "petclinic" that has the prometheus.io/scrape note.
+      - job_name: petclinic-k8s
+        metrics_path: /actuator/prometheus
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces: { names: [petclinic] }
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            regex: "true"
+            action: keep
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            regex: '([^:]+)(?::\d+)?;(\d+)'
+            replacement: "$1:$2"
+            target_label: __address__
+          - source_labels: [__meta_kubernetes_pod_label_app_kubernetes_io_name]
+            target_label: service
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - target_label: platform          # sticker: "this came from Kubernetes"
+            replacement: k8s
+
+      # OLD world: the legacy VMs, by their fixed IPs (see terraform/envs/lab/locals.tf).
+      - job_name: petclinic-legacy
+        metrics_path: /actuator/prometheus
+        static_configs:
+          - targets: ["10.20.10.11:8080"]
+            labels: { service: api-gateway, platform: legacy-vm }
+          - targets: ["10.20.10.12:8081"]
+            labels: { service: customers-service, platform: legacy-vm }
+          - targets: ["10.20.10.12:8082"]
+            labels: { service: visits-service, platform: legacy-vm }
+          - targets: ["10.20.10.12:8083"]
+            labels: { service: vets-service, platform: legacy-vm }

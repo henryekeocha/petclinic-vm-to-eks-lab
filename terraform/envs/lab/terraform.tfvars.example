@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+# Phase flags live in phase.auto.tfvars.json, written by scripts/apply-phase.sh.
+region      = "us-east-1"
+owner       = "henry"
+admin_cidrs = ["203.0.113.10/32"] # your public IP: curl -s https://checkip.amazonaws.com
+repo_url    = "https://github.com/henryekeocha/petclinic-vm-to-eks-lab.git"
+# alb_allowed_cidrs  = ["203.0.113.10/32"]  # keep the demo app private
+# node_capacity_type = "SPOT"               # cheap dry runs only

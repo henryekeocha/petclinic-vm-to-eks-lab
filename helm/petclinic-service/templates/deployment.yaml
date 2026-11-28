@@ -1,0 +1,82 @@
+{{- if .Values.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ required "name is required" .Values.name }}
+  labels:
+    {{- include "svc.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels:
+      {{- include "svc.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "svc.labels" . | nindent 8 }}
+      {{- if .Values.metrics.enabled }}
+      annotations:
+        # Prometheus finds pods with these notes and reads their metrics.
+        prometheus.io/scrape: "true"
+        prometheus.io/path: {{ .Values.metrics.path | quote }}
+        prometheus.io/port: {{ .Values.port | quote }}
+      {{- end }}
+    spec:
+      securityContext:
+        runAsNonRoot: true          # the image runs as user 10001
+      containers:
+        - name: {{ .Values.name }}
+          image: {{ include "svc.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.port }}
+          env:
+            # Same trick as the VMs: tell the app which world it lives in.
+            - name: INFO_PLATFORM
+              value: {{ .Values.platform | quote }}
+            - name: MANAGEMENT_INFO_ENV_ENABLED
+              value: "true"
+            {{- if and .Values.database.enabled .Values.database.uses }}
+            # Phase 6: switch on MySQL and read the connection from a Secret
+            # (External Secrets copies it from SSM; it is never in Git).
+            - name: SPRING_PROFILES_ACTIVE
+              value: docker,mysql
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.database.secretName }}, key: host }
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://$(DB_HOST):3306/petclinic?allowPublicKeyRetrieval=true&sslMode=PREFERRED"
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.database.secretName }}, key: username }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.database.secretName }}, key: password }
+            {{- end }}
+            {{- range $k, $v := .Values.env }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+            {{- range .Values.secretEnv }}
+            - name: {{ .name }}
+              valueFrom:
+                secretKeyRef: { name: {{ .secretName }}, key: {{ .key }}, optional: true }
+            {{- end }}
+          # Java starts slowly: give it up to 3 minutes before judging it.
+          startupProbe:
+            {{- include "svc.probe" . | nindent 12 }}
+            periodSeconds: 5
+            failureThreshold: 36
+          # Ready = may receive traffic (the ALB also asks this question).
+          readinessProbe:
+            {{- include "svc.probe" . | nindent 12 }}
+            periodSeconds: 10
+          # Alive = if this fails 3 times, restart the container.
+          livenessProbe:
+            {{- include "svc.probe" . | nindent 12 }}
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+{{- end }}

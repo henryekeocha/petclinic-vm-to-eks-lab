@@ -1,0 +1,39 @@
+# ------------------------------------------------------------------
+# The app-of-apps settings. Terraform overrides the "from Terraform"
+# block (see terraform/envs/lab/main.tf, module "argocd").
+# ------------------------------------------------------------------
+
+# ---- from Terraform ----
+repoURL: https://github.com/henryekeocha/petclinic-vm-to-eks-lab.git
+targetRevision: main
+region: us-east-1
+clusterName: petclinic-eks
+vpcId: ""
+imageRegistry: ""
+imageTag: lab
+targetGroupArn: ""
+ssmPrefix: /petclinic
+database:
+  enabled: false
+genai:
+  enabled: false
+
+# ---- our services ----
+# wave = start order. Lower waves must be healthy before the next starts.
+services:
+  config-server:     { wave: -1 }   # settings first...
+  tracing-server:    { wave: -1, valuesFile: zipkin.yaml }
+  discovery-server:  { wave: 0 }    # ...then the phone book...
+  api-gateway:       { wave: 1 }    # ...then everyone else, together
+  customers-service: { wave: 1 }
+  vets-service:      { wave: 1 }
+  visits-service:    { wave: 1 }
+  admin-server:      { wave: 1 }
+  genai-service:     { wave: 1, genai: true }
+
+# ---- third-party charts (pinned) ----
+charts:
+  lbController:    { repo: https://aws.github.io/eks-charts, name: aws-load-balancer-controller, version: 3.7.0 }
+  externalSecrets: { repo: https://charts.external-secrets.io, name: external-secrets, version: 2.15.0 }
+  prometheus:      { repo: https://prometheus-community.github.io/helm-charts, name: prometheus, version: 31.0.0 }
+  grafana:         { repo: https://grafana-community.github.io/helm-charts, name: grafana, version: 14.6.1 }

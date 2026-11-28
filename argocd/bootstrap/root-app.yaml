@@ -1,0 +1,27 @@
+# The root "app of apps", as a plain manifest for reading/learning.
+# Terraform creates the same object for you (terraform/modules/argocd-bootstrap),
+# filling in the Terraform-only values. To use this file by hand:
+#   kubectl apply -n argocd -f argocd/bootstrap/root-app.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/henryekeocha/petclinic-vm-to-eks-lab.git   # the public repo Argo CD watches
+    targetRevision: main
+    path: argocd/apps            # a Helm chart that creates all the other apps
+    helm:
+      valuesObject:
+        imageRegistry: 123456789012.dkr.ecr.us-east-1.amazonaws.com/petclinic
+        targetGroupArn: ""       # from: terraform output k8s_target_group_arn
+        vpcId: vpc-CHANGE-ME
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true                # removed from Git -> removed from cluster
+      selfHeal: true             # changed by hand  -> put back

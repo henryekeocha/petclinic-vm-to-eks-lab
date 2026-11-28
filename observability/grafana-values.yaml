@@ -1,0 +1,27 @@
+# Grafana for the lab. Open it with:
+#   kubectl -n observability port-forward svc/grafana 3000:80
+# Password: kubectl -n observability get secret grafana -o jsonpath='{.data.admin-password}' | base64 -d
+persistence:
+  enabled: false          # dashboards come from Git, so no disk is needed
+
+resources:
+  requests: { cpu: 50m, memory: 192Mi }
+  limits: { memory: 384Mi }
+
+# Point Grafana at our Prometheus.
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus  # upstream's dashboard looks for this exact name
+        type: prometheus
+        url: http://prometheus-server.observability.svc
+        access: proxy
+        isDefault: true
+
+# Load every ConfigMap labelled grafana_dashboard=1 as a dashboard.
+sidecar:
+  dashboards:
+    enabled: true
+    label: grafana_dashboard
+    labelValue: "1"

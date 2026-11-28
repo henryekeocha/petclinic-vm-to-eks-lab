@@ -1,0 +1,5 @@
+apiVersion: v2
+name: petclinic-platform
+description: Cluster objects that are not a service - secrets from SSM via External Secrets.
+type: application
+version: 0.1.0
