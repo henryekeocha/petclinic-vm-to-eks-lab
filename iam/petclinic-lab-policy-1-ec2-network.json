@@ -114,6 +114,19 @@
       ]
     },
     {
+      "Sid": "RunInstancesInEksClusterSecurityGroup",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": [
+        "arn:aws:ec2:us-east-1:*:security-group/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ec2:ResourceTag/aws:eks:cluster-name": "petclinic-eks"
+        }
+      }
+    },
+    {
       "Sid": "ChangeLabResourcesOnly",
       "Effect": "Allow",
       "Action": [
