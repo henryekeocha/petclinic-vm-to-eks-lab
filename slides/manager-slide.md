@@ -1,6 +1,6 @@
 # Manager slide: "Moving PetClinic off VMs: all at once, safely"
 
-One slide, four quadrants. Render full screen (shot 8.04). Numbers come from `COST_ESTIMATE.md` and the phase 7 demo.
+One slide, four quadrants. Render full screen (shot 8.08). Numbers come from `COST_ESTIMATE.md` and the phase 7 demo.
 
 ---
 
