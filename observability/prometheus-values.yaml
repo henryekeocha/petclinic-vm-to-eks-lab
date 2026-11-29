@@ -15,7 +15,7 @@ server:
   resources:
     requests: { cpu: 100m, memory: 384Mi }
     limits: { memory: 768Mi }
-
+  global: { scrape_interval: 15s }   # read every app every 15 s, so 1-minute charts have enough dots
 serverFiles:
   prometheus.yml:
     scrape_configs:
