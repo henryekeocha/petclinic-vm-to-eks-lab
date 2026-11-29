@@ -186,6 +186,22 @@
       }
     },
     {
+      "Sid": "TagNewSecurityGroupRules",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:AuthorizeSecurityGroupEgress"
+      ],
+      "Resource": [
+        "arn:aws:ec2:us-east-1:*:security-group-rule/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "petclinic-lab"
+        }
+      }
+    },
+    {
       "Sid": "TagAtCreation",
       "Effect": "Allow",
       "Action": "ec2:CreateTags",
