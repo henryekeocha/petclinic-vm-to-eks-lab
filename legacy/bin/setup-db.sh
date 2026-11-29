@@ -3,9 +3,9 @@
 set -euxo pipefail
 source /etc/petclinic/lab.env
 
-# MySQL's own package repository (Amazon Linux 2023 is EL9-compatible).
+# MySQL's own package repository. Amazon Linux 2023 is EL9-compatible, so we pin the EL9 folder.
 rpm --import https://repo.mysql.com/RPM-GPG-KEY-mysql-2023
-dnf install -y https://repo.mysql.com/mysql84-community-release-el9.rpm
+dnf install -y https://repo.mysql.com/mysql84-community-release-el9.rpm && sed -i 's/\$releasever/9/g' /etc/yum.repos.d/mysql-community*.repo
 dnf install -y mysql-community-server
 
 # Listen on the network, not only on localhost (the security group still guards it).
