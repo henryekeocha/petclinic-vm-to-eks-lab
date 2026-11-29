@@ -14,7 +14,8 @@ read -r -p "Type 'destroy' to continue: " answer
 
 if [[ -d "$LAB_DIR/.terraform" ]]; then
   say "terraform destroy (lab)"
-  tf destroy -auto-approve
+  # A second pass catches the NAT address AWS is still letting go of.
+  tf destroy -auto-approve || { warn "retrying once"; sleep 20; tf destroy -auto-approve; }
 fi
 
 # Reset the phase switches so the next session starts from zero.
