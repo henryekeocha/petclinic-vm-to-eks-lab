@@ -7,4 +7,5 @@ say "ROLLBACK: k8s_weight -> 0"
 tfvar_set k8s_weight 0
 tf apply -auto-approve -target='module.alb[0].aws_lb_listener.http'
 ok "All traffic is on the legacy VMs again."
+sleep 15   # the load balancer needs a few seconds to switch over
 "$ROOT/scripts/verify/traffic-split.sh" 50

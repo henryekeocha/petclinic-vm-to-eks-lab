@@ -12,5 +12,6 @@ say "Setting k8s_weight = $WEIGHT (was $(tfvar_get k8s_weight))"
 tfvar_set k8s_weight "$WEIGHT"   # <- the dial
 tf apply                          # plan shows ONE change: the listener weights
 
-say "Sampling traffic"
+say "Sampling traffic (after ~20 s: the load balancer takes a moment to use new weights)"
+sleep 20
 "$ROOT/scripts/verify/traffic-split.sh" 100
