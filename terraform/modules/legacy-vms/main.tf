@@ -59,6 +59,9 @@ resource "aws_instance" "vm" {
   }
 
   tags = { Name = "${var.name}-vm-${each.key}", Role = each.key }
+
+  # The boot script needs to reach S3 and dnf, so open the way out first.
+  depends_on = [aws_vpc_security_group_egress_rule.all]
 }
 
 # After the cutover we power the VMs off but keep them for a fast way back.
