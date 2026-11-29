@@ -2,8 +2,8 @@
 name: tracing-server
 port: 9411
 image:
-  repository: openzipkin/zipkin   # public image, not built by us
-  tag: "3"
+  repository: openzipkin/zipkin:3   # public image with its own tag (Argo's "lab" tag is for our images)
+runAsUser: 1000                      # the image's user is "zipkin" (uid 1000)
 probe:
   type: http
   path: /health

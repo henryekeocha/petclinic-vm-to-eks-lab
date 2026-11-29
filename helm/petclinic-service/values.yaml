@@ -10,7 +10,7 @@ port: 8080
 image:
   registry: ""          # e.g. 123456789012.dkr.ecr.us-east-1.amazonaws.com/petclinic (from Terraform)
   name: ""              # e.g. customers-service
-  repository: ""        # full image name override (used by Zipkin)
+  repository: ""        # full image with its own tag, e.g. openzipkin/zipkin:3 (Zipkin)
   tag: lab
   pullPolicy: IfNotPresent
 
@@ -52,3 +52,6 @@ secretEnv: []
 #  - name: OPENAI_API_KEY
 #    secretName: petclinic-genai
 #    key: apiKey
+
+# Numeric user for public images whose Dockerfile says USER <name> (runAsNonRoot needs a number).
+runAsUser: null

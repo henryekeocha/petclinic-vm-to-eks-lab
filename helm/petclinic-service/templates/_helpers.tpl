@@ -9,10 +9,10 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/name: {{ .Values.name }}
 {{- end }}
 
-{{/* registry/name:tag, unless a full repository is given. */}}
+{{/* registry/name:tag, unless a full image (with its own tag) is given. */}}
 {{- define "svc.image" -}}
 {{- if .Values.image.repository -}}
-{{ .Values.image.repository }}:{{ .Values.image.tag }}
+{{ .Values.image.repository }}
 {{- else -}}
 {{ required "image.registry is required" .Values.image.registry }}/{{ required "image.name is required" .Values.image.name }}:{{ .Values.image.tag }}
 {{- end -}}
