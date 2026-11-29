@@ -26,5 +26,10 @@ resource "aws_eks_cluster" "this" {
 
   enabled_cluster_log_types = [] # control-plane logs cost money; off for the lab
 
+  # STANDARD = never slide into paid extended support ($0.60/h) when the version ages.
+  upgrade_policy {
+    support_type = "STANDARD"
+  }
+
   depends_on = [aws_iam_role_policy_attachment.cluster]
 }
