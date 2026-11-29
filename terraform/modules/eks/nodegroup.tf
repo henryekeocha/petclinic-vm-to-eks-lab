@@ -1,8 +1,5 @@
-# ------------------------------------------------------------------
 # The worker nodes: the EC2 machines where our pods actually run.
-# ------------------------------------------------------------------
-
-# A launch template sets the disk size and safer metadata settings.
+# A launch template sets the disk size, safer metadata settings and the lab tags.
 resource "aws_launch_template" "node" {
   name_prefix = "${var.cluster_name}-node-"
 
@@ -20,9 +17,12 @@ resource "aws_launch_template" "node" {
     http_put_response_hop_limit = 2 # lets pods reach instance metadata through the node
   }
 
-  tag_specifications {
-    resource_type = "instance"
-    tags          = { Name = "${var.cluster_name}-node" }
+  dynamic "tag_specifications" { # default_tags don't reach nodes or their disks
+    for_each = ["instance", "volume"]
+    content {
+      resource_type = tag_specifications.value
+      tags          = merge(data.aws_default_tags.current.tags, { Name = "${var.cluster_name}-node" })
+    }
   }
 }
 
@@ -53,3 +53,6 @@ resource "aws_eks_node_group" "default" {
 
   depends_on = [aws_iam_role_policy_attachment.node]
 }
+
+# The Project/Owner/Teardown tags from the provider block.
+data "aws_default_tags" "current" {}
