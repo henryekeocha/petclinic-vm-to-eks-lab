@@ -24,6 +24,6 @@ EOF
 aws s3 cp "s3://${bucket}/legacy-bundle.tgz" /tmp/legacy-bundle.tgz
 mkdir -p /opt/petclinic
 tar -xzf /tmp/legacy-bundle.tgz -C /opt/petclinic
-
+for i in $(seq 60); do curl -s -m 5 -o /dev/null https://ssm.${region}.amazonaws.com && break; sleep 5; done  # a new NAT can take a minute
 # 4. Hand over to the role's setup script.
 /opt/petclinic/bin/setup-${role}.sh
