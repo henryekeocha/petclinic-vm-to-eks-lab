@@ -56,3 +56,17 @@ serverFiles:
             labels: { service: visits-service, platform: legacy-vm }
           - targets: ["10.20.10.12:8083"]
             labels: { service: vets-service, platform: legacy-vm }
+
+# Chart 31+ adds its own scrape jobs on top of the list above. Switch them off,
+# so each app is read once and the "prometheus" job isn't listed twice.
+scrapeConfigs:
+  prometheus: { enabled: false }
+  kubernetes-api-servers: { enabled: false }
+  kubernetes-nodes: { enabled: false }
+  kubernetes-nodes-cadvisor: { enabled: false }
+  kubernetes-service-endpoints: { enabled: false }
+  kubernetes-service-endpoints-slow: { enabled: false }
+  prometheus-pushgateway: { enabled: false }
+  kubernetes-services: { enabled: false }
+  kubernetes-pods: { enabled: false }
+  kubernetes-pods-slow: { enabled: false }
