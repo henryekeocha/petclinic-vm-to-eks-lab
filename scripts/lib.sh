@@ -40,7 +40,9 @@ tfvar_get() {
   python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get(sys.argv[2], ''))" "$TFVARS_JSON" "$1" 2>/dev/null || true
 }
 
-tf()      { terraform -chdir="$LAB_DIR" "$@"; }
+# Terraform prints ARNs; hide the 12-digit account number so it never shows on screen.
+_mask()   { perl -e '$|=1; while (sysread(STDIN, $b, 65536)) { $b =~ s/\b\d{12}\b/************/g; print $b }'; }
+tf()      { terraform -chdir="$LAB_DIR" "$@" 2> >(_mask >&2) | _mask; return "${PIPESTATUS[0]}"; }
 tf_out()  { terraform -chdir="$LAB_DIR" output -raw "$1" 2>/dev/null; }
 boot_out(){ terraform -chdir="$BOOT_DIR" output -raw "$1" 2>/dev/null; }
 

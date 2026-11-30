@@ -33,9 +33,11 @@ output "rds_address" {
 }
 
 output "k8s_target_group_arn" {
-  value = var.enable_alb ? module.alb[0].k8s_target_group_arn : null
+  value     = var.enable_alb ? module.alb[0].k8s_target_group_arn : null
+  sensitive = true # ARNs carry the account number; keep them off the screen
 }
 
 output "legacy_target_group_arn" {
-  value = var.enable_alb ? module.alb[0].legacy_target_group_arn : null
+  value     = var.enable_alb ? module.alb[0].legacy_target_group_arn : null
+  sensitive = true # ARNs carry the account number; keep them off the screen
 }
