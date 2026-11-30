@@ -20,6 +20,7 @@ spec:
         region: {{ .Values.region }}
         vpcId: {{ .Values.vpcId | quote }}
         replicaCount: 1
+        enableServiceMutatorWebhook: false   # we make no LoadBalancer Services; don't intercept every Service
         serviceAccount:
           name: aws-load-balancer-controller   # matches the Pod Identity association in Terraform
   destination:
@@ -44,6 +45,9 @@ spec:
     helm:
       valuesObject:
         installCRDs: true
+        crds:
+          annotations:   # these CRDs are too big for a normal apply
+            argocd.argoproj.io/sync-options: ServerSideApply=true
         serviceAccount:
           name: external-secrets              # matches the Pod Identity association in Terraform
   destination:
