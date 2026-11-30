@@ -11,3 +11,4 @@ resources:
     memory: 640Mi
 database:
   uses: true   # gets the MySQL settings once database.enabled is on
+replicas: 0   # DEMO BREAK: no customers-service pods on Kubernetes
