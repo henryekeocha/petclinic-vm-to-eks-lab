@@ -1,6 +1,6 @@
 # Grafana for the lab. Open it with:
 #   kubectl -n observability port-forward svc/grafana 3000:80
-# Password: kubectl -n observability get secret grafana -o jsonpath='{.data.admin-password}' | base64 -d
+# User admin. Password goes to your clipboard, never the screen: aws ssm get-parameter --name /petclinic/grafana/admin-password --with-decryption --query Parameter.Value --output text | pbcopy
 persistence:
   enabled: false          # dashboards come from Git, so no disk is needed
 
@@ -25,3 +25,10 @@ sidecar:
     enabled: true
     label: grafana_dashboard
     labelValue: "1"
+
+# Log in with the password from SSM (synced by External Secrets into Secret
+# "grafana-admin"). It stays the same on every sync, so no surprise restarts.
+admin:
+  existingSecret: grafana-admin
+  userKey: admin-user
+  passwordKey: admin-password

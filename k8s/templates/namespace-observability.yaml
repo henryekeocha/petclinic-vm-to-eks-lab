@@ -1,0 +1,6 @@
+# Grafana's password Secret must exist BEFORE Grafana starts (wave 2),
+# so this app (wave -2) makes the observability namespace early.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability
