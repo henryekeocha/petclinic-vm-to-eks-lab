@@ -28,5 +28,5 @@ fi
 
 say "Leftovers tagged Project=$PROJECT_TAG (should be empty, or bootstrap only):"
 aws resourcegroupstaggingapi get-resources --tag-filters "Key=Project,Values=$PROJECT_TAG" \
-  --query 'ResourceTagMappingList[].ResourceARN' --output text | tr '\t' '\n'
+  --query 'ResourceTagMappingList[].ResourceARN' --output text | tr '\t' '\n' | _mask
 "$ROOT/scripts/cost-guard.sh" || true
