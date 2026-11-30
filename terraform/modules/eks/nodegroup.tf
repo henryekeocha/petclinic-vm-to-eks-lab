@@ -1,8 +1,8 @@
 # The worker nodes: the EC2 machines where our pods actually run.
 # A launch template sets the disk size, safer metadata settings and the lab tags.
 resource "aws_launch_template" "node" {
-  name_prefix = "${var.cluster_name}-node-"
-
+  name_prefix            = "${var.cluster_name}-node-"
+  vpc_security_group_ids = [aws_eks_cluster.this.vpc_config[0].cluster_security_group_id] # the group EKS adds anyway
   block_device_mappings {
     device_name = "/dev/xvda"
     ebs {
