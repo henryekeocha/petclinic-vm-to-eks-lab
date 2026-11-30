@@ -6,7 +6,7 @@ source /etc/petclinic/lab.env
 TARGET=$1
 get() { aws ssm get-parameter --name "${SSM_PREFIX}/db/$1" --with-decryption --query Parameter.Value --output text; }
 USER=$(get username); PW=$(get password)
-
+exec 2> >(grep -v "when trying to dump masking policies" >&2)  # new mysqldump also reads a data-masking table we don't use or have access to; harmless, so hide that one line
 # --single-transaction = a consistent snapshot without locking the tables.
 mysqldump -h 127.0.0.1 -u "$USER" -p"$PW" --single-transaction --set-gtid-purged=OFF --no-tablespaces petclinic \
   | mysql -h "$TARGET" -u "$USER" -p"$PW" petclinic
