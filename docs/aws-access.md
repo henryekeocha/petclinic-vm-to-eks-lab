@@ -72,6 +72,7 @@ Use a console login that can manage IAM (this is the only step that needs MFA/co
    and use `export AWS_PROFILE=petclinic-lab` (or `AWS_PROFILE=petclinic-lab` in the git-ignored `.env`).
 7. **Check it's the right user** (first AWS call ever made; read-only): `aws sts get-caller-identity` → the ARN must end in `user/petclinic-lab-terraform`. **Keep this output off screen**: it shows the account ID.
 8. **Billing alert email:** AWS Budgets will email the address in the git-ignored `terraform/bootstrap/terraform.tfvars`. The first email from AWS may need a confirmation click.
+9. **First EKS node group in this account?** EKS needs the role `AWSServiceRoleForAmazonEKSNodegroup`. If the account has never had a managed node group, create it once (free, account-wide) before `apply-phase.sh 4`: `aws iam create-service-linked-role --aws-service-name eks-nodegroup.amazonaws.com`. Without it, EKS refuses the node group because it can't look up a role that doesn't exist yet.
 
 **After the lab:** delete the access key (IAM → user → Security credentials → Delete), or delete the user. Teardown (`scripts/teardown.sh --all`) removes the lab resources, not the user or policies.
 
