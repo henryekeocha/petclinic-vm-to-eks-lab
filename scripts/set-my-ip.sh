@@ -11,7 +11,7 @@ F="$LAB_DIR/terraform.tfvars"
 [[ -f "$F" ]] || cp "$LAB_DIR/terraform.tfvars.example" "$F"
 me="$(curl -fsS -m 10 https://api.ipify.org)" || die "could not look up the public IP"
 [[ "$me" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "unexpected answer from the IP lookup"
-python3 - "$F" "$me/32" "${@}" <<'PY'
+python3 - "$F" "$me/32" ${1+"$@"} <<'PY'
 import re, sys
 path, me, extra = sys.argv[1], sys.argv[2], sys.argv[3:]
 cidrs = [me] + extra
