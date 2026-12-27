@@ -43,7 +43,14 @@ override_data {
 }
 
 variables {
-  admin_cidrs = ["203.0.113.10/32"]
+  admin_cidrs   = ["203.0.113.10/32"]
+  enable_legacy = false
+  enable_alb    = false
+  enable_eks    = false
+  enable_argocd = false
+  enable_rds    = false
+  db_target     = "vm"
+  k8s_weight    = 0
 }
 
 run "phase_0_nothing_on" {
